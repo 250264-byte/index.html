@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таксопарк «ДРАЙВ»</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { border-radius: 0 !important; }
+        body { background-color: #09090b; color: #f4f4f5; font-family: system-ui, sans-serif; overflow-x: hidden; }
+        .social-circle { border-radius: 50% !important; transition: transform 0.2s; }
+        .social-circle:hover { transform: scale(1.1); }
+        .hero-parallax {
+            background-image: linear-gradient(to right, rgba(9, 9, 11, 0.9), rgba(9, 9, 11, 0.6)), url('https://st3.depositphotos.com/6013912/33610/i/450/depositphotos_336106876-stock-photo-kazakhstan-almaty-january-20-2020.jpg');
+            background-position: center; background-size: cover;
+        }
+        #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 45; }
+
+        /* ОКНО ВХОДА */
+        #auth-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: linear-gradient(135deg, #6274e7 0%, #7d53b2 100%);
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .auth-card {
+            background: #ffffff; width: 100%; max-width: 390px; padding: 32px;
+            border-radius: 14px !important; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22); color: #1f2937;
+        }
+        .auth-card h2 { margin: 0 0 6px; text-align: center; font-size: 22px; font-weight: 700; color: #1f2937; }
+        .auth-subtitle { margin: 0 0 20px; text-align: center; font-size: 13px; color: #8b94a3; }
+        .auth-group { margin-bottom: 14px; }
+        .auth-group label { display: block; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
+        .auth-group input {
+            width: 100%; padding: 11px 14px; border: 1px solid #e2e8f0; border-radius: 8px !important;
+            background-color: #eef3fb; color: #111827; font-size: 14px; outline: none;
+        }
+        .auth-submit-btn {
+            width: 100%; margin-top: 6px; padding: 13px; border: none; border-radius: 8px !important;
+            background: linear-gradient(90deg, #6274e7 0%, #7c52b2 100%); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+        }
+
+        /* ПРОФИЛЬ */
+        .user-badge-box { display: inline-flex; flex-direction: column; align-items: center; cursor: pointer; padding: 2px 6px; text-decoration: none; }
+        .user-badge-icon { width: 34px; height: 34px; background: #f4f4f5; color: #09090b; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .user-badge-name { margin-top: 2px; font-size: 13px; font-weight: 800; color: #fff; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        html[data-theme="light"] .user-badge-name { color: #18181b; }
+
+        /* ЗАМЕТКИ */
+        .personal-notes-card { background: #f8f9fa; color: #18181b; border-radius: 14px !important; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+        .personal-notes-card h2 { color: #ff6b3d; font-size: 24px; font-weight: 800; margin-bottom: 18px; }
+        .personal-notes-card label { display: block; font-size: 13px; font-weight: 700; color: #27272a; margin-bottom: 6px; }
+        .personal-notes-card input[type="text"], .personal-notes-card textarea {
+            width: 100%; background: #fff; color: #18181b; border: 1px solid #d4d4d8; border-radius: 8px !important; padding: 10px 14px; font-size: 14px; margin-bottom: 16px; outline: none;
+        }
+        .personal-notes-submit { background: #ff7a45; color: #fff; font-size: 13px; font-weight: 700; padding: 11px 22px; border: none; border-radius: 8px !important; cursor: pointer; }
+
+        /* КАЛЬКУЛЯТОРЫ */
+        .taxi-calc-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid #27272a; }
+        .taxi-calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .taxi-calc-card { background: #18181b; border: 1px solid #27272a; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+        .taxi-calc-card label { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: #a1a1aa; margin: 12px 0 6px; }
+        .taxi-calc-card input, .taxi-calc-card select { width: 100%; background: #09090b; border: 1px solid #3f3f46; color: #f4f4f5; padding: 10px 12px; font-size: 14px; font-weight: 700; outline: none; }
+        .taxi-calc-result { margin-top: 16px; padding: 14px 16px; background: rgba(220,38,38,0.12); border: 1px solid #991b1b; color: #f4f4f5; font-size: 13px; line-height: 1.5; }
+        .taxi-calc-result strong { color: #f87171; font-size: 17px; font-weight: 900; }
+
+        /* ВИДЕО И СЛАЙДЕР */
+        .video-frame-shell { position: relative; aspect-ratio: 16 / 9; min-height: 220px; background: #09090b; }
+        .video-frame-shell iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .video-item.active { border-color: #ef4444; background-color: rgba(239,68,68,0.08); }
+        #slide-controls { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 46; display: flex; align-items: center; gap: 2px; padding: 3px; background: #18181b; border: 1px solid #3f3f46; }
+        #slide-controls .slide-control-btn { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #f87171; background: #dc2626; color: #fff; font-size: 11px; cursor: pointer; }
+        #bottom-slide-indicator { min-width: 36px; padding: 0 4px; color: #f4f4f5; font-size: 11px; font-weight: 900; text-align: center; }
+
+        /* МИНИ-ИГРА (СЛАЙД 5) */
+        .game-shell {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 360px;
+            margin: 0 auto;
+            background: #18181b;
+            border: 2px solid #dc2626;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .game-shell.fullscreen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            max-width: none !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            margin: 0 !important;
+            z-index: 999999 !important;
+            border: none !important;
+            cursor: default;
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #18181b;
+        }
+        .game-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(9, 9, 11, 0.78);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            gap: 12px;
+            z-index: 10;
+        }
+        .game-hud {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 20;
+        }
+        .game-hud-box {
+            background: rgba(9, 9, 11, 0.9);
+            border: 1px solid #3f3f46;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+        }
+        .game-close-btn {
+            pointer-events: auto;
+            background: #dc2626;
+            color: #fff;
+            border: 1px solid #f87171;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .game-touch-controls {
+            position: absolute;
+            bottom: 18px;
+            left: 18px;
+            right: 18px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            pointer-events: none;
+            z-index: 20;
+        }
+        .game-touch-btn {
+            pointer-events: auto;
+            width: 68px;
+            height: 54px;
+            background: rgba(24, 24, 27, 0.85);
+            border: 1px solid #52525b;
+            color: #fff;
+            font-size: 22px;
+            font-weight: 900;
+            cursor: pointer;
+            user-select: none;
+        }
+        .game-touch-btn:active { background: #dc2626; border-color: #f87171; }
+
+        /* СВЕТЛАЯ ТЕМА */
+        html { color-scheme: dark; }
+        html[data-theme="light"] { color-scheme: light; }
+        html[data-theme="light"] body { background-color: #f4f4f5; color: #18181b; }
+        html[data-theme="light"] .bg-zinc-950 { background-color: #fafafa !important; }
+        html[data-theme="light"] .bg-zinc-900 { background-color: #fff !important; }
+        html[data-theme="light"] .bg-zinc-800 { background-color: #e4e4e7 !important; }
+        html[data-theme="light"] .text-white { color: #18181b !important; }
+        html[data-theme="light"] .text-black { color: #fff !important; }
+        html[data-theme="light"] .border-zinc-800, html[data-theme="light"] .border-zinc-700 { border-color: #d4d4d8 !important; }
+
+        .theme-choices { display: flex; gap: 4px; padding: 3px; border: 1px solid #3f3f46; border-radius: 9999px !important; background: #18181b; }
+        .theme-choice { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f3f46; border-radius: 50% !important; background: #18181b; color: #a1a1aa; cursor: pointer; }
+        #theme-light { color: #facc15; }
+
+        /* ИКОНКИ */
+        .fa-solid, .fa-brands { display: inline-block; width: 1em; height: 1em; background-color: currentColor; -webkit-mask: var(--fa-i) center / contain no-repeat; mask: var(--fa-i) center / contain no-repeat; }
+        .fa-taxi { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Cpath%20d='M10%202h4'/%3E%3Cpath%20d='m21%208-2%202-1.5-3.7A2%202%200%200%200%2015.6%205H8.4a2%202%200%200%200-1.9%201.3L5%2010%203%208'/%3E%3Crect%20width='18'%20height='8'%20x='3'%20y='10'%20rx='2'/%3E%3C/svg%3E"); }
+        .fa-lock { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Crect%20width='18'%20height='11'%20x='3'%20y='11'%20rx='2'/%3E%3Cpath%20d='M7%2011V7a5%205%200%200%201%2010%200v4'/%3E%3C/svg%3E"); }
+        .fa-moon { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Cpath%20d='M12%203a6%206%200%200%200%209%209%209%209%200%201%201-9-9Z'/%3E%3C/svg%3E"); }
+        .fa-sun { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Ccircle%20cx='12'%20cy='12'%20r='4'/%3E%3Cpath%20d='M12%202v2M12%2020v2M4.93%204.93l1.41%201.41M17.66%2017.66l1.41%201.41M2%2012h2M20%2012h2'/%3E%3C/svg%3E"); }
+        .fa-magnifying-glass { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Ccircle%20cx='11'%20cy='11'%20r='8'/%3E%3Cpath%20d='m21%2021-4.3-4.3'/%3E%3C/svg%3E"); }
+        .fa-chevron-left { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Cpath%20d='m15%2018-6-6%206-6'/%3E%3C/svg%3E"); }
+        .fa-chevron-right { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Cpath%20d='m9%2018%206-6-6-6'/%3E%3C/svg%3E"); }
+        .fa-star { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='black'%3E%3Cpath%20d='M12%202.5l2.9%206.1%206.6.8-4.9%204.6%201.3%206.6L12%2017.3l-5.9%203.3%201.3-6.6-4.9-4.6%206.6-.8Z'/%3E%3C/svg%3E"); }
+        .fa-thumbs-up { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Cpath%20d='M7%2010v12M15%205.88%2014%2010h5.83a2%202%200%200%201%201.92%202.56l-2.33%208A2%202%200%200%201%2017.5%2022H4a2%202%200%200%201-2-2v-8a2%202%200%200%201%202-2h2.76a2%202%200%200%200%201.79-1.11L12%202a3.13%203.13%200%200%201%203%203.88Z'/%3E%3C/svg%3E"); }
+        .fa-thumbs-down { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Cpath%20d='M17%2014V2M9%2018.12%2010%2014H4.17a2%202%200%200%201-1.92-2.56l2.33-8A2%202%200%200%201%206.5%202H20a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202h-2.76a2%202%200%200%200-1.79%201.11L12%2022a3.13%203.13%200%200%201-3-3.88Z'/%3E%3C/svg%3E"); }
+        .fa-whatsapp { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Cpath%20d='M7.9%2020A9%209%200%201%200%204%2016.1L2%2022Z'/%3E%3C/svg%3E"); }
+        .fa-telegram { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Cpath%20d='m22%202-7%2020-4-9-9-4Z'/%3E%3C/svg%3E"); }
+        .fa-instagram { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Crect%20width='20'%20height='20'%20x='2'%20y='2'%20rx='5'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='4'/%3E%3C/svg%3E"); }
+        .fa-credit-card { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Crect%20width='20'%20height='14'%20x='2'%20y='5'%20rx='2'/%3E%3Cline%20x1='2'%20x2='22'%20y1='10'%20y2='10'/%3E%3C/svg%3E"); }
+        .fa-calculator { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Crect%20width='16'%20height='20'%20x='4'%20y='2'%20rx='2'/%3E%3Cline%20x1='8'%20x2='16'%20y1='6'%20y2='6'/%3E%3C/svg%3E"); }
+        .fa-info-circle { --fa-i: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%3E%3Ccircle%20cx='12'%20cy='12'%20r='10'/%3E%3Cpath%20d='M12%2016v-4M12%208h.01'/%3E%3C/svg%3E"); }
+
+        /* МУЗЫКА */
+        .sound-control { position: relative; display: flex; align-items: center; padding: 3px; border: 1px solid #3f3f46; border-radius: 9999px !important; background: #18181b; }
+        .sound-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #3f3f46; border-radius: 50% !important; background: #18181b; color: #a1a1aa; cursor: pointer; }
+        .sound-panel-wrap { position: absolute; top: 100%; right: 0; padding-top: 10px; opacity: 0; visibility: hidden; transition: 0.18s; }
+        .sound-control:hover .sound-panel-wrap { opacity: 1; visibility: visible; }
+        .sound-panel { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #18181b; border: 1px solid #3f3f46; border-radius: 14px !important; }
+        .sound-slider { width: 120px; }
+
+        /* ФИЛЬТРЫ И РЕЙТИНГ */
+        #fleet-filters { background: rgba(9,9,11,0.97); border-bottom: 1px solid #27272a; }
+        .fleet-filter { flex: none; padding: 0.6rem 1rem; border: 1px solid #3f3f46; background: #18181b; color: #a1a1aa; font-size: 0.68rem; font-weight: 900; text-transform: uppercase; cursor: pointer; }
+        .fleet-filter[aria-pressed="true"] { background: #dc2626; border-color: #ef4444; color: #fff; }
+        .feedback-head, .feedback-votes { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .feedback-stars { display: flex; gap: 6px; margin: 6px 0; }
+        .feedback-star { border: 0; background: none; color: #52525b; font-size: 18px; cursor: pointer; }
+        .feedback-star.is-active { color: #facc15; }
+        .feedback-vote { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; border: 1px solid #3f3f46; background: #09090b; color: #a1a1aa; font-size: 10px; font-weight: 800; cursor: pointer; }
+    </style>
+    <script>
+        function setTheme(theme) {
+            if (theme === 'light' || theme === 'dark') {
+                document.documentElement.dataset.theme = theme;
+                try { localStorage.setItem('drive-theme', theme); } catch {}
+            }
+        }
+        try {
+            const st = localStorage.getItem('drive-theme');
+            if (st === 'light' || st === 'dark') document.documentElement.dataset.theme = st;
+        } catch {}
+        const IMG_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 220'%3E%3Crect width='400' height='220' fill='%2318181b'/%3E%3C/svg%3E";
+        function imgFallback(img) { if (img.dataset.fb) return; img.dataset.fb = '1'; img.src = IMG_FALLBACK; }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-24 relative">
+
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- ОКНО ВХОДА -->
+    <div id="auth-screen" style="display:none;">
+        <div class="auth-card">
+            <h2>Добро пожаловать</h2>
+            <p class="auth-subtitle">Введите имя, чтобы войти на сайт</p>
+            <form id="loginForm">
+                <div class="auth-group"><label for="reg-username">Имя пользователя</label><input type="text" id="reg-username" placeholder="Almas" required></div>
+                <div class="auth-group"><label for="reg-email">Email</label><input type="email" id="reg-email" placeholder="example@mail.com" required></div>
+                <div class="auth-group"><label for="reg-password">Пароль</label><input type="password" id="reg-password" placeholder="••••••••" required></div>
+                <button type="submit" class="auth-submit-btn">Войти на сайт</button>
+            </form>
+        </div>
+    </div>
+
+    <audio id="bg-music" src="onda-andar-sleep-mode.mp3" loop preload="auto"></audio>
+
+    <header class="bg-zinc-950 border-b border-zinc-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainPage(1)">
+                <div class="bg-white text-black p-3 font-black text-2xl flex items-center justify-center w-12 h-12"><i class="fa-solid fa-taxi"></i></div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-widest text-white uppercase leading-none">ТАКСОПАРК <span class="text-zinc-400">«ДРАЙВ»</span></h1>
+                    <p class="text-xs text-zinc-400 tracking-wider uppercase mt-1">Аренда автомобилей для такси</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+                <div class="hidden lg:block text-right">
+                    <span class="text-zinc-400 block">Горячая линия</span>
+                    <a href="tel:+77051845454" class="font-bold text-white">+7 (705) 184 54 54</a>
+                </div>
+                <div onclick="logoutUser()" class="user-badge-box" title="Выйти">
+                    <div class="user-badge-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="10" cy="7" r="4"/><path d="M2.5 21v-2a6.5 6.5 0 0 1 11.2-4.5"/></svg>
+                    </div>
+                    <span id="header-username" class="user-badge-name">Гость!</span>
+                </div>
+                <button id="admin-btn" onclick="toggleAdminModal()" class="bg-zinc-900 text-white border border-zinc-700 px-4 py-2 font-bold uppercase hover:bg-zinc-800">
+                    <i class="fa-solid fa-lock mr-1"></i> <span id="admin-btn-text">Админ</span>
+                </button>
+                <div id="sound-control" class="sound-control">
+                    <button id="sound-btn" type="button" class="sound-btn">♪</button>
+                    <div class="sound-panel-wrap">
+                        <div class="sound-panel">
+                            <input id="sound-slider" class="sound-slider" type="range" min="0" max="100" step="1" value="50">
+                            <span id="sound-percent" style="font-size:12px;font-weight:800;color:#fff;">50%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="theme-choices">
+                    <button id="theme-dark" type="button" class="theme-choice" onclick="setTheme('dark')"><i class="fa-solid fa-moon"></i></button>
+                    <button id="theme-light" type="button" class="theme-choice" onclick="setTheme('light')"><i class="fa-solid fa-sun"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav id="fleet-filters" class="sticky top-20 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 overflow-x-auto">
+            <span class="hidden sm:block text-[10px] font-black uppercase text-zinc-500">Класс авто</span>
+            <button type="button" class="fleet-filter" data-fleet-filter="all" onclick="setFleetFilter('all')" aria-pressed="true">Все</button>
+            <button type="button" class="fleet-filter" data-fleet-filter="Эконом" onclick="setFleetFilter('Эконом')" aria-pressed="false">Эконом</button>
+            <button type="button" class="fleet-filter" data-fleet-filter="Комфорт" onclick="setFleetFilter('Комфорт')" aria-pressed="false">Комфорт</button>
+            <button type="button" class="fleet-filter" data-fleet-filter="Комфорт+" onclick="setFleetFilter('Комфорт+')" aria-pressed="false">Комфорт+</button>
+            <button type="button" class="fleet-filter" data-fleet-filter="Бизнес" onclick="setFleetFilter('Бизнес')" aria-pressed="false">Бизнес</button>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 relative z-20">
+        <!-- СЛАЙД 1 -->
+        <div id="page-1" class="main-page space-y-8">
+            <div class="hero-parallax border border-zinc-800 p-6 md:p-10 space-y-4">
+                <h2 class="text-2xl md:text-4xl font-black uppercase text-white">Аренда авто под такси с лицензией</h2>
+                <p class="text-xs md:text-sm text-zinc-300 max-w-2xl">Первый день бесплатно! Все авто застрахованы и готовы к работе с Яндекс Про.</p>
+                <div class="flex flex-col sm:flex-row w-full">
+                    <input type="text" id="search-input-1" oninput="handleSearch(1)" placeholder="Поиск (Hyundai, Camry...)" class="w-full bg-zinc-900 border border-zinc-700 text-white p-3 text-sm outline-none">
+                    <button onclick="handleSearch(1)" class="bg-white text-black font-black uppercase px-6 py-3 text-xs shrink-0"><i class="fa-solid fa-magnifying-glass mr-1"></i> Найти</button>
+                </div>
+            </div>
+            <div id="admin-tools-1" class="admin-tools hidden bg-zinc-900 border border-zinc-700 p-4 flex justify-between items-center">
+                <span class="text-xs font-bold uppercase text-white">Режим администратора</span>
+                <button onclick="openCarForm()" class="bg-white text-black px-4 py-2 font-bold uppercase text-xs">+ Добавить авто</button>
+            </div>
+            <div class="flex justify-between items-center border-b border-zinc-800 pb-2">
+                <h3 class="text-lg font-black uppercase text-white">Слайд 1 — Автомобили</h3>
+                <span class="text-xs text-zinc-400">1 / 5</span>
+            </div>
+            <div id="cars-grid-1" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- ПОДПИСКА И KASPI -->
+            <div id="bottom-cards-block" class="bg-zinc-900 border border-zinc-800 p-6 md:p-8 mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="space-y-4">
+                    <p class="text-base md:text-lg font-black uppercase text-white"><strong>Подписка на рассылку:</strong></p>
+                    <form id="subscriptionForm" class="flex flex-col sm:flex-row gap-2">
+                        <input type="email" id="emailInput" placeholder="Введите ваш email" required class="w-full bg-zinc-950 border border-zinc-700 text-white p-3 text-sm outline-none">
+                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-black uppercase px-6 py-3 text-xs shrink-0">Подписаться</button>
+                    </form>
+                    <p id="responseMessage" style="color:#22c55e;display:none;" class="text-xs font-bold pt-1">Спасибо за подписку!</p>
+                </div>
+                <div class="space-y-4 lg:border-l lg:border-zinc-800 lg:pl-8">
+                    <p class="text-base md:text-lg font-black uppercase text-white flex items-center gap-2"><i class="fa-solid fa-credit-card text-red-500"></i><strong>Карта Kaspi для выплат:</strong></p>
+                    <form id="kaspiForm" class="space-y-2">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="kaspiNumberInput" maxlength="19" placeholder="4400 4301 0000 0000" required class="w-full bg-zinc-950 border border-zinc-700 text-white p-3 text-sm outline-none">
+                            <input type="text" id="kaspiHolderInput" placeholder="Имя Фамилия" required class="w-full bg-zinc-950 border border-zinc-700 text-white p-3 text-sm uppercase outline-none">
+                        </div>
+                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-black uppercase px-6 py-3 text-xs">Сохранить карту Kaspi</button>
+                    </form>
+                    <p id="kaspiMsg" style="color:#22c55e;display:none;" class="text-xs font-bold pt-1"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 2 -->
+        <div id="page-2" class="main-page hidden space-y-8">
+            <div class="bg-zinc-900 border border-zinc-800 p-6 space-y-4">
+                <h2 class="text-2xl font-black uppercase text-white">Наш автопарк — Каталог авто</h2>
+                <input type="text" id="search-input-2" oninput="handleSearch(2)" placeholder="Поиск (Kia, Geely...)" class="w-full max-w-md bg-zinc-950 border border-zinc-700 text-white p-3 text-sm outline-none">
+            </div>
+            <div id="cars-grid-2" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- СЛАЙД 3 -->
+        <div id="page-3" class="main-page hidden space-y-6">
+            <div class="bg-zinc-900 border border-zinc-800 p-6">
+                <p class="text-[10px] font-black uppercase tracking-widest text-red-500">Видеораздел · YouTube</p>
+                <h2 class="text-2xl font-black uppercase text-white mt-1">Такси и автомобили</h2>
+            </div>
+            <div id="video-category-tabs" class="flex flex-wrap gap-2"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-zinc-900 border border-zinc-800 p-4 space-y-4">
+                    <div class="video-frame-shell border border-zinc-800"><iframe id="video-player" allowfullscreen></iframe></div>
+                    <div class="flex justify-between items-start gap-4">
+                        <div>
+                            <span id="video-current-category" class="text-[10px] font-black uppercase text-red-500"></span>
+                            <h3 id="video-current-title" class="text-base font-black uppercase text-white mt-1"></h3>
+                            <p id="video-current-note" class="text-xs text-zinc-400 mt-1"></p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="prevTaxiVideoBatch()" class="bg-zinc-800 text-white px-3 py-2 text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button onclick="nextTaxiVideoBatch()" class="bg-red-600 text-white px-3 py-2 text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <aside class="bg-zinc-900 border border-zinc-800 p-4">
+                    <div class="flex justify-between border-b border-zinc-800 pb-2 mb-3"><h3 class="text-sm font-black uppercase text-white">Подборка</h3><span id="video-count" class="text-[10px] text-zinc-500"></span></div>
+                    <div id="video-playlist" class="space-y-2"></div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 4 -->
+        <div id="page-4" class="main-page hidden space-y-6">
+            <div class="personal-notes-card">
+                <h2>Личные заметки</h2>
+                <form id="notesForm">
+                    <label for="note-title">Заголовок:</label>
+                    <input type="text" id="note-title" placeholder="Например: Замена масла" required>
+                    <label for="note-description">Описание:</label>
+                    <textarea id="note-description" rows="4" placeholder="Текст заметки..." required></textarea>
+                    <button type="submit" class="personal-notes-submit">Добавить заметку</button>
+                </form>
+            </div>
+            <div class="space-y-3">
+                <h4 class="text-sm font-black uppercase text-zinc-400">Сохранённые заметки (<span id="notes-count">0</span>):</h4>
+                <div id="notes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+            <section class="taxi-calc-section space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-black uppercase text-white flex items-center gap-2"><i class="fa-solid fa-calculator text-red-500"></i> Калькуляторы водителя «ДРАЙВ»</h3>
+                    <span class="text-[10px] font-bold uppercase text-zinc-500">Авторасчёт</span>
+                </div>
+                <div class="taxi-calc-grid">
+                    <div class="taxi-calc-card">
+                        <div>
+                            <h4 class="text-base font-black uppercase text-white">1. Расчёт аренды автомобиля</h4>
+                            <label for="calc-car-select">Автомобиль из автопарка</label>
+                            <select id="calc-car-select" onchange="calculateTaxi()"></select>
+                            <label for="calc-rent-days">Количество дней</label>
+                            <input type="number" id="calc-rent-days" value="10" min="1" oninput="calculateTaxi()">
+                        </div>
+                        <div class="taxi-calc-result" id="calc-rent-result"></div>
+                    </div>
+                    <div class="taxi-calc-card">
+                        <div>
+                            <h4 class="text-base font-black uppercase text-white">2. Комиссия таксопарка (5%)</h4>
+                            <label for="calc-driver-income">Заработок водителя (₸)</label>
+                            <input type="number" id="calc-driver-income" value="30000" min="0" step="100" oninput="calculateTaxi()">
+                            <label>Процент компании</label>
+                            <input type="text" value="5% (фиксированный)" readonly style="opacity:0.75;">
+                        </div>
+                        <div class="taxi-calc-result" id="calc-commission-result"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- СЛАЙД 5 — МИНИ-ИГРА -->
+        <div id="page-5" class="main-page hidden space-y-6">
+            <div class="bg-zinc-900 border border-zinc-800 p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-red-500">Мини-игра · Таксопарк ДРАЙВ</p>
+                    <h2 class="text-2xl font-black uppercase text-white mt-1">Уворот от трафика</h2>
+                    <p class="text-xs text-zinc-400 mt-1">Нажмите на окно игры, чтобы развернуть её на весь экран и начать заезд.</p>
+                </div>
+                <span class="text-xs font-bold text-zinc-400">5 / 5</span>
+            </div>
+
+            <div id="game-shell" class="game-shell" onclick="handleGameShellClick(event)">
+                <canvas id="game-canvas"></canvas>
+
+                <!-- HUD -->
+                <div id="game-hud" class="game-hud hidden">
+                    <div class="flex gap-2">
+                        <div class="game-hud-box">Очки: <span id="game-score" class="text-red-400">0</span></div>
+                        <div class="game-hud-box">Рекорд: <span id="game-best" class="text-yellow-400">0</span></div>
+                    </div>
+                    <button type="button" class="game-close-btn" onclick="collapseGame(event)">✕ Свернуть</button>
+                </div>
+
+                <!-- Стартовый экран (маленькое окно) -->
+                <div id="game-start-overlay" class="game-overlay">
+                    <div class="text-3xl">🚕</div>
+                    <h3 class="text-lg font-black uppercase text-white">ДРАЙВ: Трафик</h3>
+                    <p class="text-xs text-zinc-300 max-w-xs">Едь по прямой дороге и уворачивайся от машин. Управление: ← → или A / D.</p>
+                    <button type="button" onclick="expandAndStartGame(event)" class="bg-red-600 hover:bg-red-700 text-white font-black uppercase px-6 py-3 text-xs tracking-wider cursor-pointer">
+                        Начать игру (На весь экран)
+                    </button>
+                </div>
+
+                <!-- Экран проигрыша -->
+                <div id="game-over-overlay" class="game-overlay hidden">
+                    <h3 class="text-2xl font-black uppercase text-red-500">Авария!</h3>
+                    <p class="text-sm font-bold text-white">Ваш счёт: <span id="game-final-score">0</span></p>
+                    <p class="text-xs text-yellow-400 font-bold">Рекорд: <span id="game-final-best">0</span></p>
+                    <div class="flex gap-2 mt-2">
+                        <button type="button" onclick="restartGame(event)" class="bg-red-600 hover:bg-red-700 text-white font-black uppercase px-5 py-2.5 text-xs cursor-pointer">Заново</button>
+                        <button type="button" onclick="collapseGame(event)" class="bg-zinc-800 hover:bg-zinc-700 text-white font-black uppercase px-5 py-2.5 text-xs cursor-pointer">Свернуть</button>
+                    </div>
+                </div>
+
+                <!-- Сенсорные кнопки для телефона -->
+                <div id="game-touch-controls" class="game-touch-controls hidden">
+                    <button type="button" class="game-touch-btn" onmousedown="setMove(-1)" onmouseup="setMove(0)" onmouseleave="setMove(0)" ontouchstart="setMove(-1, event)" ontouchend="setMove(0, event)">◀</button>
+                    <button type="button" class="game-touch-btn" onmousedown="setMove(1)" onmouseup="setMove(0)" onmouseleave="setMove(0)" ontouchstart="setMove(1, event)" ontouchend="setMove(0, event)">▶</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="slide-controls">
+        <button type="button" class="slide-control-btn" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i></button>
+        <span id="bottom-slide-indicator">1 / 5</span>
+        <button type="button" class="slide-control-btn" onclick="nextSlide()"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <footer class="bg-zinc-950 border-t border-zinc-900 text-zinc-400 py-8 px-4 relative z-20">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div class="space-y-4">
+                <span class="text-xs font-black uppercase text-white block">НАПИШИТЕ НАМ В СОЦСЕТЯХ:</span>
+                <div class="flex gap-6">
+                    <a href="https://wa.me/77051845454" target="_blank" class="social-circle w-12 h-12 bg-[#25D366] flex items-center justify-center text-white text-xl"><i class="fa-brands fa-whatsapp"></i></a>
+                    <a href="https://t.me/Zent_bro" target="_blank" class="social-circle w-12 h-12 bg-[#229ED9] flex items-center justify-center text-white text-xl"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="https://instagram.com/your_instagram" target="_blank" class="social-circle w-12 h-12 bg-gradient-to-tr from-amber-500 to-purple-600 flex items-center justify-center text-white text-xl"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <span class="text-xs font-black uppercase text-white block">НАША БАЗА НА КАРТЕ:</span>
+                <div class="w-full h-32 bg-zinc-900 border border-zinc-800 p-1">
+                    <iframe src="https://maps.google.com/maps?q=%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B%2C+%D0%BF%D1%80-%D1%82.+%D0%90%D0%B1%D0%B0%D1%8F+139&t=&z=16&ie=UTF8&iwloc=&output=embed" class="w-full h-full border-0 grayscale invert"></iframe>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- МОДАЛКИ -->
+    <div id="car-details-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 p-5 max-w-lg w-full space-y-3">
+            <h2 id="detail-title" class="text-lg font-black uppercase text-white"></h2>
+            <img id="detail-img" src="" onerror="imgFallback(this)" class="w-full h-48 object-cover border border-zinc-800">
+            <p id="detail-desc" class="text-xs text-zinc-300"></p>
+            <div id="detail-specs" class="text-xs text-zinc-400 space-y-1 border-t border-zinc-800 pt-2"></div>
+            <div class="flex justify-between pt-2">
+                <a id="detail-rent-btn" href="https://wa.me/77051845454" target="_blank" class="bg-white text-black font-black uppercase text-xs px-4 py-2">Арендовать</a>
+                <button onclick="closeCarDetails()" class="bg-zinc-800 text-white px-4 py-2 text-xs font-bold uppercase">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 p-5 max-w-sm w-full space-y-3">
+            <h3 class="text-sm font-black uppercase text-white">Вход в Админку</h3>
+            <input type="password" id="admin-pass" placeholder="Пароль (1234)" class="w-full bg-black border border-zinc-700 p-2 text-xs text-white">
+            <div class="flex justify-end gap-2"><button onclick="toggleAdminModal()" class="px-3 py-1 text-xs text-zinc-400">Отмена</button><button onclick="loginAdmin()" class="bg-white text-black px-4 py-1 text-xs font-bold uppercase">Войти</button></div>
+        </div>
+    </div>
+
+    <div id="car-form-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 p-5 max-w-md w-full space-y-3">
+            <h3 class="text-sm font-black uppercase text-white">Добавить авто</h3>
+            <form onsubmit="handleCarSubmit(event)" class="space-y-2">
+                <input type="text" id="f-title" required placeholder="Марка и модель" class="w-full bg-black border border-zinc-700 p-2 text-xs text-white">
+                <input type="text" id="f-category" required placeholder="Категория" class="w-full bg-black border border-zinc-700 p-2 text-xs text-white">
+                <input type="text" id="f-price" required placeholder="Цена (20 000 ₸/сут)" class="w-full bg-black border border-zinc-700 p-2 text-xs text-white">
+                <input type="text" id="f-year" placeholder="Год" class="w-full bg-black border border-zinc-700 p-2 text-xs text-white">
+                <input type="text" id="f-trans" placeholder="Трансмиссия" class="w-full bg-black border border-zinc-700 p-2 text-xs text-white">
+                <input type="text" id="f-img" placeholder="URL фото" class="w-full bg-black border border-zinc-700 p-2 text-xs text-white">
+                <textarea id="f-desc" placeholder="Описание" class="w-full bg-black border border-zinc-700 p-2 text-xs text-white h-16"></textarea>
+                <div class="flex justify-end gap-2"><button type="button" onclick="closeCarForm()" class="px-3 py-1 text-xs text-zinc-400">Отмена</button><button type="submit" class="bg-white text-black px-4 py-1 text-xs font-bold uppercase">Сохранить</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ВСТРОЕННЫЙ ВИДЖЕТ TELEGRAM-БОТА (@Zent_bro) -->
+    <div id="tg-widget" style="position:fixed; right:20px; bottom:20px; z-index:9990;">
+        <button type="button" onclick="document.getElementById('tg-box').classList.toggle('hidden')"
+            style="width:56px; height:56px; border-radius:50%!important; background:#229ED9; color:#fff; border:none; box-shadow:0 8px 24px rgba(0,0,0,0.35); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:24px;">
+            <i class="fa-brands fa-telegram"></i>
+        </button>
+        <div id="tg-box" class="hidden"
+            style="position:absolute; right:0; bottom:68px; width:300px; background:#18181b; border:1px solid #3f3f46; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.5);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong style="color:#fff; font-size:13px; text-transform:uppercase;">Написать в Telegram</strong>
+                <button type="button" onclick="document.getElementById('tg-box').classList.add('hidden')" style="background:none; border:none; color:#a1a1aa; cursor:pointer; font-size:16px;">✕</button>
+            </div>
+            <form id="tgForm" style="display:flex; flex-direction:column; gap:8px;">
+                <input type="text" id="tg-name" placeholder="Ваше имя" required style="width:100%; padding:8px 10px; background:#09090b; border:1px solid #3f3f46; color:#fff; font-size:12px;">
+                <input type="text" id="tg-phone" placeholder="Телефон (необязательно)" style="width:100%; padding:8px 10px; background:#09090b; border:1px solid #3f3f46; color:#fff; font-size:12px;">
+                <textarea id="tg-msg" rows="3" placeholder="Ваше сообщение..." required style="width:100%; padding:8px 10px; background:#09090b; border:1px solid #3f3f46; color:#fff; font-size:12px; resize:none;"></textarea>
+                <button type="submit" style="width:100%; padding:10px; background:#229ED9; color:#fff; border:none; font-weight:800; font-size:12px; text-transform:uppercase; cursor:pointer;">Отправить</button>
+                <p id="tg-status" style="display:none; font-size:11px; font-weight:700; margin:2px 0 0;"></p>
+            </form>
+            <a href="https://t.me/Zent_bro" target="_blank" style="display:block; text-align:center; margin-top:10px; font-size:11px; color:#38bdf8; text-decoration:none;">Или написать напрямую @Zent_bro →</a>
+        </div>
+    </div>
+
+    <script>
+        // Авторизация через localStorage
+        let currentUser = localStorage.getItem('drive-user') || '';
+        function updateAuthUI() {
+            const screen = document.getElementById('auth-screen');
+            const nameEl = document.getElementById('header-username');
+            if (currentUser) {
+                screen.style.display = 'none';
+                nameEl.textContent = currentUser + '!';
+            } else {
+                screen.style.display = 'flex';
+                nameEl.textContent = 'Гость!';
+            }
+        }
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            currentUser = document.getElementById('reg-username').value.trim();
+            if (currentUser) {
+                localStorage.setItem('drive-user', currentUser);
+                updateAuthUI();
+            }
+        });
+        function logoutUser() {
+            if (confirm('Выйти из аккаунта?')) {
+                localStorage.removeItem('drive-user');
+                currentUser = '';
+                updateAuthUI();
+            }
+        }
+
+        // Навигация слайдов (5 страниц)
+        let isAdmin = false, currentMainPage = 1, totalMainPages = 5, searchQuery1 = "", searchQuery2 = "", activeFleetFilter = "all";
+        function switchMainPage(num) {
+            if (num < 1) num = totalMainPages;
+            if (num > totalMainPages) num = 1;
+            currentMainPage = num;
+            document.querySelectorAll('.main-page').forEach(el => el.classList.add('hidden'));
+            const page = document.getElementById('page-' + num);
+            if (page) page.classList.remove('hidden');
+            document.getElementById("fleet-filters").classList.toggle("hidden", num === 3 || num === 4 || num === 5);
+            document.getElementById('bottom-slide-indicator').innerText = `${num} / ${totalMainPages}`;
+            if (num === 1 || num === 2) renderCatalog();
+            if (num === 3) renderVideoPlaylist();
+            if (num === 4) { populateCalcCars(); calculateTaxi(); renderNotes(); }
+            if (num === 5) { resizeGameCanvas(); drawGameFrame(); }
+        }
+        function prevSlide() { switchMainPage(currentMainPage - 1); }
+        function nextSlide() { switchMainPage(currentMainPage + 1); }
+
+        // Автопарк
+        const DEFAULT_CARS = [
+            { id: "car-1", page: 1, title: "LEXUS LX 470", category: "Бизнес", price: "40 000 ₸/сут", year: "2000", trans: "Автомат", fuel: "Газ/Бензин", mileage: "80 000 км", desc: "Кожаный салон, полный привод.", images: ["https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-2", page: 1, title: "HYUNDAI SONATA N LINE", category: "Комфорт+", price: "25 000 ₸/сут", year: "2022", trans: "Вариатор", fuel: "Бензин", mileage: "80 км", desc: "Новый авто, готов к Яндекс Про.", images: ["https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-3", page: 1, title: "MERCEDES-BENZ V-CLASS", category: "Минивэн", price: "35 000 ₸/сут", year: "2014", trans: "Механика", fuel: "Дизель", mileage: "220 000 км", desc: "Вместительный минивэн.", images: ["https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-4", page: 1, title: "TOYOTA CAMRY 70", category: "Комфорт+", price: "30 000 ₸/сут", year: "2021", trans: "Автомат", fuel: "Бензин", mileage: "45 000 км", desc: "Популярный седан Комфорт+.", images: ["https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-5", page: 1, title: "HYUNDAI ELANTRA", category: "Комфорт", price: "20 000 ₸/сут", year: "2023", trans: "Автомат", fuel: "Бензин", mileage: "12 000 км", desc: "Экономичный седан.", images: ["https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-6", page: 1, title: "CHEVROLET COBALT", category: "Эконом", price: "14 000 ₸/сут", year: "2023", trans: "Автомат", fuel: "Газ/Бензин", mileage: "25 000 км", desc: "Низкий расход топлива.", images: ["https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-7", page: 2, title: "KIA K5", category: "Комфорт+", price: "26 000 ₸/сут", year: "2022", trans: "Автомат", fuel: "Бензин", mileage: "35 000 км", desc: "Динамичный бизнес-седан.", images: ["https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-8", page: 2, title: "TOYOTA COROLLA HYBRID", category: "Комфорт", price: "22 000 ₸/сут", year: "2021", trans: "Вариатор", fuel: "Гибрид", mileage: "40 000 км", desc: "Экономичный гибрид.", images: ["https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-9", page: 2, title: "CHERY TIGGO 7 PRO", category: "Комфорт+", price: "24 000 ₸/сут", year: "2023", trans: "Вариатор", fuel: "Бензин", mileage: "18 000 км", desc: "Городской кроссовер.", images: ["https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-10", page: 2, title: "GEELY MONJARO", category: "Бизнес", price: "38 000 ₸/сут", year: "2023", trans: "Автомат", fuel: "Бензин", mileage: "10 000 км", desc: "Премиальный кроссовер.", images: ["https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-11", page: 2, title: "BMW 5 SERIES", category: "Бизнес", price: "45 000 ₸/сут", year: "2020", trans: "Автомат", fuel: "Бензин", mileage: "50 000 км", desc: "Немецкий бизнес-класс.", images: ["https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80"] },
+            { id: "car-12", page: 2, title: "KIA RIO X-LINE", category: "Эконом", price: "16 000 ₸/сут", year: "2021", trans: "Автомат", fuel: "Газ/Бензин", mileage: "60 000 км", desc: "Практичный хэтчбек.", images: ["https://images.unsplash.com/photo-1541348263662-e082662d82da?auto=format&fit=crop&w=800&q=80"] }
+        ];
+        let carsDatabase = JSON.parse(localStorage.getItem('drive-cars-v1') || 'null') || [...DEFAULT_CARS];
+        let carFeedbackData = JSON.parse(localStorage.getItem("drive-car-feedback-v1") || "{}");
+
+        function getCarFeedback(id) {
+            const s = carFeedbackData[id] || {};
+            return { up: s.up||0, down: s.down||0, ratingCount: s.ratingCount||0, ratingTotal: s.ratingTotal||0, myVote: s.myVote||0, myRating: s.myRating||0 };
+        }
+        function saveCarFeedback(id, f) {
+            carFeedbackData[id] = f;
+            localStorage.setItem("drive-car-feedback-v1", JSON.stringify(carFeedbackData));
+            renderCatalog();
+        }
+        function setCarVote(id, v) {
+            const f = getCarFeedback(id);
+            if (f.myVote === v) { v === 1 ? f.up-- : f.down--; f.myVote = 0; }
+            else { if (f.myVote === 1) f.up--; if (f.myVote === -1) f.down--; v === 1 ? f.up++ : f.down++; f.myVote = v; }
+            saveCarFeedback(id, f);
+        }
+        function setCarRating(id, r) {
+            const f = getCarFeedback(id);
+            if (f.myRating) f.ratingTotal -= f.myRating; else f.ratingCount++;
+            f.ratingTotal += r; f.myRating = r;
+            saveCarFeedback(id, f);
+        }
+        function renderCarFeedback(car) {
+            const f = getCarFeedback(car.id);
+            const avg = f.ratingCount ? (f.ratingTotal / f.ratingCount).toFixed(1) : "—";
+            return `<div><div class="feedback-head"><span style="font-size:9px;font-weight:900;color:#a1a1aa;text-transform:uppercase;">Рейтинг</span><span style="color:#facc15;font-weight:900;font-size:13px;">${avg}</span></div><div class="feedback-stars">${[1,2,3,4,5].map(s=>`<button type="button" class="feedback-star ${s<=f.myRating?'is-active':''}" onclick="setCarRating('${car.id}',${s})"><i class="fa-solid fa-star"></i></button>`).join("")}</div><div class="feedback-votes"><button type="button" class="feedback-vote" onclick="setCarVote('${car.id}',1)"><i class="fa-solid fa-thumbs-up"></i> ${f.up}</button><button type="button" class="feedback-vote" onclick="setCarVote('${car.id}',-1)"><i class="fa-solid fa-thumbs-down"></i> ${f.down}</button></div></div>`;
+        }
+
+        // YouTube видео
+        const VIDEO_LIBRARY = {
+            taxi: { label: "Такси", videos: [
+                { id: "Deiyoa4iHls", title: "Обзор приложения Яндекс Про для такси", note: "Функции приложения и тарифы." },
+                { id: "qF5q4iqmLZk", title: "Рабочая смена в Яндекс Такси", note: "День водителя в Комфорт+." }
+            ]},
+            cars: { label: "Автомобили", videos: [
+                { id: "E-fLYyw6BCo", title: "Kia K5 или Toyota Camry: тест-драйв", note: "Сравнение седанов бизнес-класса." }
+            ]}
+        };
+        let currentVideoTheme = "taxi", currentVideoIndex = 0;
+        function renderVideoPlaylist() {
+            const tabs = document.getElementById("video-category-tabs"), playlist = document.getElementById("video-playlist");
+            if (!tabs || !playlist) return;
+            tabs.innerHTML = Object.entries(VIDEO_LIBRARY).map(([k, g]) => `<button onclick="currentVideoTheme='${k}';currentVideoIndex=0;renderVideoPlaylist()" class="${k===currentVideoTheme?'bg-red-600 text-white':'bg-zinc-900 text-zinc-400'} border border-zinc-800 px-4 py-2 text-xs font-black uppercase">${g.label}</button>`).join("");
+            const g = VIDEO_LIBRARY[currentVideoTheme], c = g.videos[currentVideoIndex];
+            document.getElementById("video-player").src = `https://www.youtube.com/embed/${c.id}?rel=0`;
+            document.getElementById("video-current-category").innerText = g.label;
+            document.getElementById("video-current-title").innerText = c.title;
+            document.getElementById("video-current-note").innerText = c.note;
+            document.getElementById("video-count").innerText = `${currentVideoIndex+1} / ${g.videos.length}`;
+            playlist.innerHTML = g.videos.map((v, i) => `<button onclick="currentVideoIndex=${i};renderVideoPlaylist()" class="video-item ${i===currentVideoIndex?'active':''} w-full text-left flex gap-3 items-center bg-zinc-950 border border-zinc-800 p-2"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" class="w-24 aspect-video object-cover"><span class="text-[11px] font-black uppercase text-zinc-200">${v.title}</span></button>`).join("");
+        }
+        function prevTaxiVideoBatch() { const l = VIDEO_LIBRARY[currentVideoTheme].videos.length; currentVideoIndex = (currentVideoIndex-1+l)%l; renderVideoPlaylist(); }
+        function nextTaxiVideoBatch() { const l = VIDEO_LIBRARY[currentVideoTheme].videos.length; currentVideoIndex = (currentVideoIndex+1)%l; renderVideoPlaylist(); }
+
+        // Рендер каталога
+        function renderCatalog() { renderGrid(1, searchQuery1); renderGrid(2, searchQuery2); populateCalcCars(); calculateTaxi(); }
+        function renderGrid(p, q) {
+            const grid = document.getElementById(`cars-grid-${p}`);
+            if (!grid) return;
+            let list = carsDatabase.filter(c => c.page === p && (activeFleetFilter==='all' || c.category===activeFleetFilter) && c.title.toLowerCase().includes(q.toLowerCase()));
+            grid.innerHTML = list.map(car => `
+                <div class="bg-zinc-900 border border-zinc-800 flex flex-col justify-between p-4">
+                    <div class="space-y-3">
+                        <div class="relative"><img src="${car.images[0]}" onerror="imgFallback(this)" class="w-full h-44 object-cover border border-zinc-800"><span class="absolute top-2 right-2 bg-black/80 text-white text-[10px] font-bold px-2 py-1 uppercase">${car.category}</span></div>
+                        ${renderCarFeedback(car)}
+                        <div><h4 class="font-black text-sm uppercase text-white">${car.title}</h4><p class="text-xs font-bold text-red-500">${car.price}</p></div>
+                    </div>
+                    <div class="pt-4 space-y-2">
+                        <div class="flex gap-2">
+                            <a href="https://wa.me/77051845454?text=Здравствуйте!%20Хочу%20арендовать%20${encodeURIComponent(car.title)}" target="_blank" class="flex-1 bg-white text-black font-black uppercase text-xs py-2 text-center">Арендовать</a>
+                            <button onclick="showCarDetails('${car.id}')" class="bg-zinc-800 text-white px-3 py-2 border border-zinc-700"><i class="fa-solid fa-info-circle"></i></button>
+                        </div>
+                        ${isAdmin ? `<button onclick="deleteCar('${car.id}')" class="w-full bg-red-900/60 text-red-300 border border-red-700 text-[10px] font-bold uppercase py-1">Удалить</button>` : ''}
+                    </div>
+                </div>`).join('');
+        }
+        function setFleetFilter(cat) { activeFleetFilter = cat; document.querySelectorAll(".fleet-filter").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.fleetFilter === cat))); renderCatalog(); }
+        function handleSearch(p) { if (p===1) searchQuery1 = document.getElementById('search-input-1').value; if (p===2) searchQuery2 = document.getElementById('search-input-2').value; renderCatalog(); }
+        function showCarDetails(id) {
+            const c = carsDatabase.find(x => x.id === id);
+            if (!c) return;
+            document.getElementById('detail-title').innerText = c.title;
+            document.getElementById('detail-img').src = c.images[0];
+            document.getElementById('detail-desc').innerText = c.desc;
+            document.getElementById('detail-specs').innerHTML = `<p><b>Категория:</b> ${c.category}</p><p><b>Цена:</b> ${c.price}</p><p><b>Год:</b> ${c.year}</p>`;
+            document.getElementById('car-details-modal').classList.remove('hidden');
+        }
+        function closeCarDetails() { document.getElementById('car-details-modal').classList.add('hidden'); }
+        function toggleAdminModal() {
+            if (isAdmin) { isAdmin = false; document.getElementById('admin-btn-text').innerText = "Админ"; document.querySelectorAll('.admin-tools').forEach(e=>e.classList.add('hidden')); renderCatalog(); }
+            else document.getElementById('admin-modal').classList.remove('hidden');
+        }
+        function loginAdmin() {
+            if (document.getElementById('admin-pass').value === "1234") {
+                isAdmin = true; document.getElementById('admin-btn-text').innerText = "Выйти (Админ)";
+                document.querySelectorAll('.admin-tools').forEach(e=>e.classList.remove('hidden'));
+                document.getElementById('admin-modal').classList.add('hidden'); renderCatalog();
+            } else alert('Неверный пароль!');
+        }
+        function openCarForm() { document.getElementById('car-form-modal').classList.remove('hidden'); }
+        function closeCarForm() { document.getElementById('car-form-modal').classList.add('hidden'); }
+        function handleCarSubmit(e) {
+            e.preventDefault();
+            carsDatabase.unshift({ id: 'car-'+Date.now(), page: currentMainPage===2?2:1, title: document.getElementById('f-title').value, category: document.getElementById('f-category').value||'Комфорт', price: document.getElementById('f-price').value, year: document.getElementById('f-year').value||'2023', trans: document.getElementById('f-trans').value||'Автомат', desc: document.getElementById('f-desc').value, images: [document.getElementById('f-img').value||'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80'] });
+            localStorage.setItem('drive-cars-v1', JSON.stringify(carsDatabase));
+            closeCarForm(); renderCatalog();
+        }
+        function deleteCar(id) {
+            if (confirm('Удалить авто?')) {
+                carsDatabase = carsDatabase.filter(c=>c.id!==id);
+                localStorage.setItem('drive-cars-v1', JSON.stringify(carsDatabase));
+                renderCatalog();
+            }
+        }
+
+        // Личные заметки (localStorage)
+        let notesList = JSON.parse(localStorage.getItem('drive-notes-v1') || '[]');
+        function renderNotes() {
+            document.getElementById('notes-count').textContent = notesList.length;
+            const list = document.getElementById('notes-list');
+            list.innerHTML = notesList.map((n, i) => `
+                <div class="bg-zinc-900 border border-zinc-800 p-4 space-y-2">
+                    <div class="flex justify-between gap-2">
+                        <h5 class="font-black text-sm text-white uppercase">${n.title}</h5>
+                        <span class="text-[10px] font-bold text-red-400">${n.user}</span>
+                    </div>
+                    <p class="text-xs text-zinc-300">${n.desc}</p>
+                    <div class="flex justify-between pt-2 border-t border-zinc-800 text-[10px] text-zinc-500">
+                        <span>${n.date}</span>
+                        <button onclick="deleteNote(${i})" class="text-red-400 font-bold uppercase">Удалить</button>
+                    </div>
+                </div>`).join('');
+        }
+        document.getElementById('notesForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            notesList.unshift({
+                title: document.getElementById('note-title').value.trim(),
+                desc: document.getElementById('note-description').value.trim(),
+                user: currentUser || 'Гость',
+                date: new Date().toLocaleString('ru-RU')
+            });
+            localStorage.setItem('drive-notes-v1', JSON.stringify(notesList));
+            this.reset();
+            renderNotes();
+        });
+        function deleteNote(i) {
+            if (confirm('Удалить заметку?')) {
+                notesList.splice(i, 1);
+                localStorage.setItem('drive-notes-v1', JSON.stringify(notesList));
+                renderNotes();
+            }
+        }
+
+        // Калькуляторы
+        function parseCarDailyPrice(s) { return parseInt(String(s||'').replace(/\D/g,''), 10) || 0; }
+        function formatTenge(n) { return Math.round(n).toLocaleString('ru-RU') + ' ₸'; }
+        function populateCalcCars() {
+            const sel = document.getElementById('calc-car-select');
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = carsDatabase.map(c => `<option value="${c.id}" data-price="${parseCarDailyPrice(c.price)}">${c.title} — ${c.price}</option>`).join('');
+            if (prev) sel.value = prev;
+        }
+        function calculateTaxi() {
+            const sel = document.getElementById('calc-car-select'), days = parseInt(document.getElementById('calc-rent-days')?.value, 10) || 1;
+            const rb = document.getElementById('calc-rent-result');
+            if (sel && rb && sel.options[sel.selectedIndex]) {
+                const p = parseFloat(sel.options[sel.selectedIndex].dataset.price) || 0;
+                rb.innerHTML = `Итого за <b>${days} дн.</b>: <strong>${formatTenge(p * days)}</strong>`;
+            }
+            const inc = parseFloat(document.getElementById('calc-driver-income')?.value) || 0;
+            const cb = document.getElementById('calc-commission-result');
+            if (cb) cb.innerHTML = `Комиссия парка (5%): <strong>${formatTenge(inc*0.05)}</strong><br>Водителю (95%): <b>${formatTenge(inc*0.95)}</b>`;
+        }
+
+        // Подписка и Kaspi
+        document.getElementById('subscriptionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const m = document.getElementById('responseMessage');
+            m.style.color = '#22c55e';
+            m.textContent = 'Спасибо за подписку!';
+            m.style.display = 'block';
+            document.getElementById('emailInput').value = '';
+        });
+        const kn = document.getElementById('kaspiNumberInput');
+        if (kn) kn.addEventListener('input', function() { this.value = this.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim(); });
+        document.getElementById('kaspiForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const m = document.getElementById('kaspiMsg');
+            m.style.color = '#22c55e';
+            m.textContent = 'Карта Kaspi сохранена!';
+            m.style.display = 'block';
+        });
+
+        // ПРЯМАЯ ОТПРАВКА В TELEGRAM-БОТА (@Zent_bro)
+        const TG_TOKEN = '9169694027:AAG1DVe64w9m4nE7AqHOIZ_-KUOfyJu934k';
+        const TG_USER  = 'Zent_bro';
+        document.getElementById('tgForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const status = document.getElementById('tg-status');
+            status.style.display = 'block'; status.style.color = '#a1a1aa'; status.textContent = 'Отправка...';
+
+            const name = document.getElementById('tg-name').value.trim();
+            const phone = document.getElementById('tg-phone').value.trim();
+            const msg = document.getElementById('tg-msg').value.trim();
+
+            try {
+                const updRes = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/getUpdates`);
+                const upd = await updRes.json();
+                let chatId = '';
+                if (upd.ok && upd.result && upd.result.length) {
+                    for (const u of [...upd.result].reverse()) {
+                        const un = u.message?.from?.username || '';
+                        if (un.toLowerCase() === TG_USER.toLowerCase()) { chatId = u.message.chat.id; break; }
+                    }
+                    if (!chatId) chatId = upd.result[upd.result.length - 1].message?.chat?.id || '';
+                }
+                if (!chatId) {
+                    status.style.color = '#ef4444';
+                    status.textContent = 'Сначала открой своего бота в Telegram и нажми /start!';
+                    return;
+                }
+                const text = `📩 Новое сообщение с сайта ДРАЙВ\n👤 Имя: ${name}\n${phone ? '📞 Телефон: ' + phone + '\n' : ''}💬 Сообщение: ${msg}`;
+                const sendRes = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: chatId, text })
+                });
+                const sent = await sendRes.json();
+                if (sent.ok) {
+                    status.style.color = '#22c55e';
+                    status.textContent = 'Сообщение отправлено!';
+                    document.getElementById('tg-msg').value = '';
+                } else {
+                    status.style.color = '#ef4444';
+                    status.textContent = 'Ошибка Telegram API.';
+                }
+            } catch {
+                status.style.color = '#ef4444';
+                status.textContent = 'Ошибка сети при отправке.';
+            }
+        });
+
+        // === МИНИ-ИГРА: УВОРОТ ОТ ТРАФИКА (СЛАЙД 5) ===
+        const gameShell = document.getElementById('game-shell');
+        const gCanvas = document.getElementById('game-canvas');
+        const gCtx = gCanvas.getContext('2d');
+        let gExpanded = false, gRunning = false, gAnimId = null;
+        let gScore = 0, gBest = parseInt(localStorage.getItem('drive-game-best') || '0', 10);
+        let gRoadOffset = 0, gSpeed = 6, gMoveDir = 0;
+        let gEnemies = [], gSpawnTimer = 0;
+        const gPlayer = { x: 0.5, y: 0.78, w: 46, h: 82 };
+        const enemyColors = ['#ef4444', '#3b82f6', '#22c55e', '#a855f7', '#f97316', '#e4e4e7'];
+
+        function resizeGameCanvas() {
+            if (gExpanded) {
+                gCanvas.width = window.innerWidth;
+                gCanvas.height = window.innerHeight;
+            } else {
+                const rect = gameShell.getBoundingClientRect();
+                gCanvas.width = Math.max(300, Math.floor(rect.width));
+                gCanvas.height = Math.max(300, Math.floor(rect.height));
+            }
+        }
+
+        function getRoadBounds() {
+            const roadW = Math.min(gCanvas.width * 0.88, gExpanded ? 540 : 340);
+            const roadX = (gCanvas.width - roadW) / 2;
+            return { roadX, roadW };
+        }
+
+        function drawCarRect(x, y, w, h, color, isPlayer) {
+            gCtx.fillStyle = 'rgba(0,0,0,0.35)';
+            gCtx.fillRect(x + 4, y + 6, w, h);
+            gCtx.fillStyle = color;
+            gCtx.fillRect(x, y, w, h);
+            gCtx.fillStyle = '#0f172a';
+            gCtx.fillRect(x + 6, y + (isPlayer ? 16 : h - 30), w - 12, 16);
+            gCtx.fillRect(x + 8, y + (isPlayer ? h - 22 : 12), w - 16, 10);
+            if (isPlayer) {
+                gCtx.fillStyle = '#111827';
+                gCtx.fillRect(x + w/2 - 9, y + h/2 - 4, 18, 8);
+                gCtx.fillStyle = '#facc15';
+                gCtx.fillRect(x + w/2 - 7, y + h/2 - 2, 4, 4);
+                gCtx.fillRect(x + w/2 + 3, y + h/2 - 2, 4, 4);
+            }
+            gCtx.fillStyle = isPlayer ? '#fef08a' : '#ef4444';
+            gCtx.fillRect(x + 5, isPlayer ? y + 2 : y + h - 5, 9, 4);
+            gCtx.fillRect(x + w - 14, isPlayer ? y + 2 : y + h - 5, 9, 4);
+        }
+
+        function drawGameFrame() {
+            const w = gCanvas.width, h = gCanvas.height;
+            const { roadX, roadW } = getRoadBounds();
+
+            gCtx.fillStyle = '#09090b';
+            gCtx.fillRect(0, 0, w, h);
+            gCtx.fillStyle = '#27272a';
+            gCtx.fillRect(roadX, 0, roadW, h);
+            gCtx.fillStyle = '#dc2626';
+            gCtx.fillRect(roadX - 6, 0, 6, h);
+            gCtx.fillRect(roadX + roadW, 0, 6, h);
+
+            gCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+            gCtx.lineWidth = 4;
+            gCtx.setLineDash([34, 34]);
+            gCtx.lineDashOffset = -gRoadOffset;
+            for (let i = 1; i <= 2; i++) {
+                const lx = roadX + (roadW / 3) * i;
+                gCtx.beginPath(); gCtx.moveTo(lx, 0); gCtx.lineTo(lx, h); gCtx.stroke();
+            }
+            gCtx.setLineDash([]);
+
+            const px = roadX + gPlayer.x * roadW - gPlayer.w / 2;
+            const py = h * 0.78 - gPlayer.h / 2;
+            drawCarRect(px, py, gPlayer.w, gPlayer.h, '#facc15', true);
+
+            gEnemies.forEach(e => {
+                const ex = roadX + e.laneX * roadW - e.w / 2;
+                drawCarRect(ex, e.y, e.w, e.h, e.color, false);
+            });
+        }
+
+        function gameLoop() {
+            if (!gRunning) return;
+            const h = gCanvas.height;
+            const { roadX, roadW } = getRoadBounds();
+
+            gRoadOffset += gSpeed;
+            gScore += 0.12 * (gSpeed / 6);
+            gSpeed = 6 + Math.min(10, Math.floor(gScore / 15) * 0.6);
+
+            document.getElementById('game-score').textContent = Math.floor(gScore);
+            document.getElementById('game-best').textContent = gBest;
+
+            if (gMoveDir !== 0) {
+                gPlayer.x += gMoveDir * (gExpanded ? 0.018 : 0.022);
+                const minX = (gPlayer.w / 2 + 6) / roadW;
+                const maxX = 1 - minX;
+                gPlayer.x = Math.max(minX, Math.min(maxX, gPlayer.x));
+            }
+
+            gSpawnTimer--;
+            if (gSpawnTimer <= 0) {
+                const lanes = [1/6, 3/6, 5/6];
+                const laneX = lanes[Math.floor(Math.random() * lanes.length)];
+                gEnemies.push({
+                    laneX,
+                    y: -100,
+                    w: 44,
+                    h: 78,
+                    speed: gSpeed * (0.65 + Math.random() * 0.25),
+                    color: enemyColors[Math.floor(Math.random() * enemyColors.length)]
+                });
+                gSpawnTimer = Math.max(26, Math.floor(62 - gSpeed * 2.5));
+            }
+
+            const px = roadX + gPlayer.x * roadW - gPlayer.w / 2;
+            const py = h * 0.78 - gPlayer.h / 2;
+            for (let i = gEnemies.length - 1; i >= 0; i--) {
+                const e = gEnemies[i];
+                e.y += e.speed;
+                const ex = roadX + e.laneX * roadW - e.w / 2;
+                if (
+                    px + 5 < ex + e.w - 5 &&
+                    px + gPlayer.w - 5 > ex + 5 &&
+                    py + 5 < e.y + e.h - 5 &&
+                    py + gPlayer.h - 5 > e.y + 5
+                ) {
+                    finishGame();
+                    return;
+                }
+                if (e.y > h + 100) gEnemies.splice(i, 1);
+            }
+
+            drawGameFrame();
+            gAnimId = requestAnimationFrame(gameLoop);
+        }
+
+        function handleGameShellClick(e) {
+            if (!gExpanded) expandAndStartGame(e);
+        }
+
+        function expandAndStartGame(e) {
+            if (e) e.stopPropagation();
+            gExpanded = true;
+            document.body.appendChild(gameShell);
+            gameShell.classList.add('fullscreen');
+
+            // Прячем шапку, подвал, снег, переключатель слайдов и виджет Telegram
+            document.querySelectorAll('header, footer, #snow-canvas, #slide-controls, #tg-widget, #fleet-filters, main').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            document.getElementById('game-start-overlay').classList.add('hidden');
+            document.getElementById('game-over-overlay').classList.add('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+            document.getElementById('game-touch-controls').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            resizeGameCanvas();
+            startRun();
+        }
+
+        function startRun() {
+            gScore = 0; gSpeed = 6; gEnemies = []; gSpawnTimer = 20; gPlayer.x = 0.5; gMoveDir = 0;
+            gRunning = true;
+            document.getElementById('game-best').textContent = gBest;
+            if (gAnimId) cancelAnimationFrame(gAnimId);
+            gameLoop();
+        }
+
+        function restartGame(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('game-over-overlay').classList.add('hidden');
+            startRun();
+        }
+
+        function finishGame() {
+            gRunning = false;
+            const finalScore = Math.floor(gScore);
+            if (finalScore > gBest) {
+                gBest = finalScore;
+                localStorage.setItem('drive-game-best', String(gBest));
+            }
+            document.getElementById('game-final-score').textContent = finalScore;
+            document.getElementById('game-final-best').textContent = gBest;
+            document.getElementById('game-over-overlay').classList.remove('hidden');
+        }
+
+        function collapseGame(e) {
+            if (e) e.stopPropagation();
+            gRunning = false;
+            gExpanded = false;
+            if (gAnimId) cancelAnimationFrame(gAnimId);
+            gameShell.classList.remove('fullscreen');
+            document.getElementById('page-5').appendChild(gameShell);
+
+            // Возвращаем все элементы сайта обратно
+            document.querySelectorAll('header, footer, #snow-canvas, #slide-controls, #tg-widget, #fleet-filters, main').forEach(el => {
+                el.style.display = '';
+            });
+
+            document.getElementById('game-hud').classList.add('hidden');
+            document.getElementById('game-touch-controls').classList.add('hidden');
+            document.getElementById('game-over-overlay').classList.add('hidden');
+            document.getElementById('game-start-overlay').classList.remove('hidden');
+            document.body.style.overflow = '';
+            switchMainPage(5);
+            setTimeout(() => { resizeGameCanvas(); drawGameFrame(); }, 60);
+        }
+
+        function setMove(dir, e) {
+            if (e) e.preventDefault();
+            gMoveDir = dir;
+        }
+
+        addEventListener('keydown', e => {
+            if (!gRunning) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') gMoveDir = -1;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В') gMoveDir = 1;
+            if (e.key === 'Escape' && gExpanded) collapseGame();
+        });
+        addEventListener('keyup', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'd' || e.key === 'A' || e.key === 'D' || e.key === 'ф' || e.key === 'в' || e.key === 'Ф' || e.key === 'В') gMoveDir = 0;
+        });
+        addEventListener('resize', () => {
+            if (currentMainPage === 5 || gExpanded) { resizeGameCanvas(); drawGameFrame(); }
+        });
+
+        // Снег
+        (function() {
+            const c = document.getElementById('snow-canvas'), ctx = c.getContext('2d');
+            let w = c.width = innerWidth, h = c.height = innerHeight;
+            addEventListener('resize', () => { w = c.width = innerWidth; h = c.height = innerHeight; });
+            const flakes = Array.from({length:60}, () => ({x:Math.random()*w, y:Math.random()*h, r:Math.random()*2+1, s:Math.random()*0.4+0.25}));
+            (function loop() {
+                ctx.clearRect(0,0,w,h);
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                flakes.forEach(f => { ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill(); f.y+=f.s; if(f.y>h) f.y=-5; });
+                requestAnimationFrame(loop);
+            })();
+        })();
+
+        // Музыка
+        const audio = document.getElementById('bg-music'), sBtn = document.getElementById('sound-btn'), sSlider = document.getElementById('sound-slider'), sPct = document.getElementById('sound-percent');
+        if (audio && sBtn && sSlider) {
+            audio.volume = 0.5;
+            sBtn.onclick = () => { audio.paused ? audio.play().catch(()=>{}) : audio.pause(); };
+            sSlider.oninput = () => { audio.volume = sSlider.value/100; sPct.textContent = sSlider.value+'%'; };
+        }
+
+        window.onload = () => { updateAuthUI(); populateCalcCars(); calculateTaxi(); renderCatalog(); renderNotes(); switchMainPage(1); };
+    </script>
+</body>
+</html>
